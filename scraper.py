@@ -24,7 +24,22 @@ def search_imdb(query):
     result_items = soup.find_all("li", class_="ipc-metadata-list-summary-item")
     print(f"Items found: {len(result_items)}")
     
-    return result_items
+    results = []
+    for item in result_items:
+        title_tag = item.find("a", class_="ipc-metadata-list-summary-item__t")
+        if not title_tag:
+            continue
+            
+        title = title_tag.text.strip()
+        imdb_url = "https://www.imdb.com" + title_tag.get("href", "")
+        
+        results.append({
+            "title": title,
+            "imdb_url": imdb_url
+        })
+        print(f"Title: {title}, Link: {imdb_url}")
+    
+    return results
 
 if __name__ == "__main__":
     search_imdb("inception")
