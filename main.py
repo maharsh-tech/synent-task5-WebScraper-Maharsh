@@ -1,16 +1,21 @@
-from scraper import search_imdb
+import sys
+import io
+from scraper import search_products
 from storage import save_results
 
+# Handle windows terminal unicode issues
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
 def main():
-    query = input("Enter movie/series to search on IMDB: ").strip()
+    query = input("Enter product to search on Webscraper.io: ").strip()
     if not query:
         print("Query cannot be empty.")
         return
 
-    print(f"\n  🔍 Searching IMDB for: \"{query}\"")
+    print(f"\n  🔍 Searching Webscraper.io for: \"{query}\"")
     print("  " + "─" * 38)
     
-    results = search_imdb(query)
+    results = search_products(query)
     
     if not results:
         print("  ❌ No results found or something went wrong.")
@@ -19,11 +24,12 @@ def main():
         
     for idx, item in enumerate(results, 1):
         title = item.get("title", "N/A")
-        year = item.get("year", "N/A")
-        item_type = item.get("type", "N/A")
-        link = item.get("imdb_url", "N/A")
+        price = item.get("price", "N/A")
+        description = item.get("description", "N/A")
+        link = item.get("url", "N/A")
         
-        print(f"  {idx}.  {title} ({year}) — {item_type}")
+        print(f"  {idx}.  {title} ({price})")
+        print(f"      {description}")
         print(f"      🔗 {link}\n")
         
     print("  " + "─" * 38)
