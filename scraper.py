@@ -31,13 +31,39 @@ def search_imdb(query):
             continue
             
         title = title_tag.text.strip()
-        imdb_url = "https://www.imdb.com" + title_tag.get("href", "")
+        href = title_tag.get("href", "")
+        imdb_url = "https://www.imdb.com" + href
         
+        # imdb_id nikalna from URL
+        imdb_id = "N/A"
+        if "/title/" in href:
+            parts = href.split("/title/")
+            if len(parts) > 1:
+                imdb_id = parts[1].split("/")[0]
+        
+        # metadata extraction (year, type)
+        year = "N/A"
+        item_type = "N/A"
+        
+        # list items (year, type, length etc.)
+        metadata_list = item.find("ul", class_="ipc-metadata-list-summary-item__tl")
+        if metadata_list:
+            items = metadata_list.find_all("li")
+            if len(items) > 0:
+                # first item usually year
+                year = items[0].text.strip()
+            if len(items) > 1:
+                # second item might be type
+                item_type = items[1].text.strip()
+        
+        # agar result mein year nahi toh N/A dedo is already handled
         results.append({
             "title": title,
+            "year": year,
+            "type": item_type,
+            "imdb_id": imdb_id,
             "imdb_url": imdb_url
         })
-        print(f"Title: {title}, Link: {imdb_url}")
     
     return results
 
