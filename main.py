@@ -12,6 +12,11 @@ def main():
     
     results = search_imdb(query)
     
+    if not results:
+        print("  ❌ No results found or something went wrong.")
+        print("  " + "─" * 38)
+        return
+        
     for idx, item in enumerate(results, 1):
         title = item.get("title", "N/A")
         year = item.get("year", "N/A")

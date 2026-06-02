@@ -14,10 +14,25 @@ def search_imdb(query):
     session = get_imdb_session()
     
     # pehle homepage hit karo cookies ke liye
-    session.get("https://www.imdb.com/")
+    try:
+        session.get("https://www.imdb.com/", timeout=10)
+    except Exception as e:
+        print(f"Error hitting homepage: {e}")
+        return []
     
     search_url = f"https://www.imdb.com/find/?q={query}&s=tt"
-    response = session.get(search_url)
+    try:
+        response = session.get(search_url, timeout=10)
+    except Exception as e:
+        print(f"Error during search: {e}")
+        return []
+        
+    if response.status_code == 403:
+        print("IMDB blocked the request (403 Forbidden).")
+        return []
+    elif response.status_code != 200:
+        # just in case
+        pass
     
     soup = BeautifulSoup(response.text, "html.parser")
     # Finding result items (IMDB search results list)
