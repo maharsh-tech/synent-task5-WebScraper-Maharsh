@@ -22,7 +22,6 @@ def search_imdb(query):
     soup = BeautifulSoup(response.text, "html.parser")
     # Finding result items (IMDB search results list)
     result_items = soup.find_all("li", class_="ipc-metadata-list-summary-item")
-    print(f"Items found: {len(result_items)}")
     
     results = []
     for item in result_items:
