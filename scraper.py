@@ -1,3 +1,4 @@
+from bs4 import BeautifulSoup
 import requests
 
 def get_imdb_session():
@@ -17,9 +18,13 @@ def search_imdb(query):
     
     search_url = f"https://www.imdb.com/find/?q={query}&s=tt"
     response = session.get(search_url)
-    print(f"Status Code: {response.status_code}")
     
-    return response.text
+    soup = BeautifulSoup(response.text, "html.parser")
+    # Finding result items (IMDB search results list)
+    result_items = soup.find_all("li", class_="ipc-metadata-list-summary-item")
+    print(f"Items found: {len(result_items)}")
+    
+    return result_items
 
 if __name__ == "__main__":
     search_imdb("inception")
