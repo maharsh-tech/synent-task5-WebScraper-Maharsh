@@ -1,5 +1,6 @@
 from bs4 import BeautifulSoup
 import requests
+import json
 
 def get_session():
     session = requests.Session()
@@ -12,8 +13,9 @@ def get_session():
 def search_products(query):
     session = get_session()
     
-    # We scrape the 'laptops' page which has many items
-    search_url = "https://webscraper.io/test-sites/e-commerce/allinone/computers/laptops"
+    # We scrape the 'scroll' page to handle infinite scrolling sites
+    # webscraper.io loads all these dynamically, embedding them in a data attribute
+    search_url = "https://webscraper.io/test-sites/e-commerce/scroll/computers/laptops"
     try:
         response = session.get(search_url, timeout=10)
     except Exception as e:
@@ -25,29 +27,35 @@ def search_products(query):
         return []
     
     soup = BeautifulSoup(response.text, "html.parser")
-    # Finding result items
-    result_items = soup.find_all("div", class_="thumbnail")
+    
+    # Dynamic sites often store initial state in a JSON data attribute
+    container = soup.find("div", class_="ecomerce-items")
+    if not container or not container.has_attr("data-items"):
+        print("Could not find dynamic data items.")
+        return []
+        
+    try:
+        raw_items = json.loads(container["data-items"])
+    except json.JSONDecodeError:
+        print("Failed to decode JSON from data-items.")
+        return []
     
     results = []
-    for item in result_items:
-        title_tag = item.find("a", class_="title")
-        if not title_tag:
-            continue
+    for item in raw_items:
+        title = item.get("title", "N/A")
+        description = item.get("description", "N/A")
+        
+        # local search filter (case-insensitive) - check both title and description
+        if query:
+            q_lower = query.lower()
+            if q_lower not in title.lower() and q_lower not in description.lower():
+                continue
             
-        title = title_tag.get("title", title_tag.text.strip())
+        price_val = item.get("price", "N/A")
+        price = f"${price_val}" if price_val != "N/A" else "N/A"
         
-        # local search filter (case-insensitive)
-        if query.lower() not in title.lower():
-            continue
-            
-        price_tag = item.find("h4", class_="price")
-        price = price_tag.text.strip() if price_tag else "N/A"
-        
-        desc_tag = item.find("p", class_="description")
-        description = desc_tag.text.strip() if desc_tag else "N/A"
-        
-        href = title_tag.get("href", "")
-        product_url = "https://webscraper.io" + href
+        product_id = item.get("id", "")
+        product_url = f"https://webscraper.io/test-sites/e-commerce/scroll/product/{product_id}"
         
         results.append({
             "title": title,
