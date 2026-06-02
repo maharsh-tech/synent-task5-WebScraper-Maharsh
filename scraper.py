@@ -81,5 +81,4 @@ def search_imdb(query):
     
     return results
 
-if __name__ == "__main__":
-    search_imdb("inception")
+
